@@ -1,0 +1,95 @@
+<Window x:Class="MiniSoundboard.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Mini Soundboard" Width="320" MinHeight="200" MaxHeight="650"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        DragOver="Window_DragOver"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <Style x:Key="SoundButton" TargetType="Button">
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="8">
+        <!-- Status bar at bottom -->
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusText}"
+                   Foreground="Gray" FontSize="11" Margin="0,4,0,0"/>
+
+        <!-- Top bar -->
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <!-- Device selection row -->
+            <DockPanel Margin="0,0,0,4">
+                <TextBlock Text="Virtual Mic:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox ItemsSource="{Binding RenderDevices}"
+                          SelectedItem="{Binding SelectedVirtualMicDevice}"
+                          DisplayMemberPath="Name"/>
+            </DockPanel>
+
+            <!-- Monitor row -->
+            <DockPanel Margin="0,0,0,4">
+                <CheckBox Content="Monitor:" IsChecked="{Binding MonitorEnabled}"
+                          VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox ItemsSource="{Binding RenderDevices}"
+                          SelectedItem="{Binding SelectedMonitorDevice}"
+                          DisplayMemberPath="Name"
+                          IsEnabled="{Binding MonitorEnabled}"/>
+            </DockPanel>
+
+            <!-- Volume row -->
+            <DockPanel Margin="0,0,0,4">
+                <TextBlock Text="Vol:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <Slider Minimum="0" Maximum="1" Value="{Binding GlobalVolume}"
+                        TickFrequency="0.05" IsSnapToTickEnabled="False"
+                        VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <!-- Action buttons row -->
+            <DockPanel>
+                <Button Content="Add..." Command="{Binding AddSoundsCommand}"
+                        Padding="12,4" DockPanel.Dock="Left"/>
+                <Button Content="Stop" Command="{Binding StopPlaybackCommand}"
+                        Padding="12,4" DockPanel.Dock="Left" Margin="4,0,0,0"/>
+                <Button Content="Settings" Command="{Binding OpenSettingsCommand}"
+                        Padding="12,4" DockPanel.Dock="Right" HorizontalAlignment="Right"/>
+            </DockPanel>
+        </StackPanel>
+
+        <!-- Separator -->
+        <Separator DockPanel.Dock="Top" Margin="0,0,0,4"/>
+
+        <!-- Sound list -->
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Sounds}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource SoundButton}"
+                                Content="{Binding DisplayName}"
+                                Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}"
+                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Remove"
+                                              Command="{Binding PlacementTarget.Tag.RemoveSoundCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
