@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
+        Icon="/app.ico"
         Title="Mini Soundboard" Width="320" MinHeight="200" MaxHeight="650"
         SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
@@ -19,6 +20,27 @@
             <Setter Property="Margin" Value="0,2"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" BorderBrush="#FFABADB3" BorderThickness="1"
+                                Background="Transparent" SnapsToDevicePixels="True" CornerRadius="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FF3C7FB1"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="BorderBrush" Value="#FF2C628B"/>
+                                <Setter TargetName="border" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -35,6 +57,16 @@
                 <ComboBox ItemsSource="{Binding RenderDevices}"
                           SelectedItem="{Binding SelectedVirtualMicDevice}"
                           DisplayMemberPath="Name"/>
+            </DockPanel>
+
+            <!-- Mic input row -->
+            <DockPanel Margin="0,0,0,4">
+                <CheckBox Content="Mic In:" IsChecked="{Binding MicPassthroughEnabled}"
+                          VerticalAlignment="Center" Margin="0,0,4,0"/>
+                <ComboBox ItemsSource="{Binding CaptureDevices}"
+                          SelectedItem="{Binding SelectedMicInputDevice}"
+                          DisplayMemberPath="Name"
+                          IsEnabled="{Binding MicPassthroughEnabled}"/>
             </DockPanel>
 
             <!-- Monitor row -->
@@ -74,19 +106,28 @@
             <ItemsControl ItemsSource="{Binding Sounds}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Style="{StaticResource SoundButton}"
-                                Content="{Binding DisplayName}"
-                                Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                CommandParameter="{Binding}"
-                                Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
-                            <Button.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Remove"
-                                              Command="{Binding PlacementTarget.Tag.RemoveSoundCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                                              CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
-                                </ContextMenu>
-                            </Button.ContextMenu>
-                        </Button>
+                        <Grid Height="36" Margin="0,2">
+                            <!-- Progress bar behind button -->
+                            <ProgressBar Minimum="0" Maximum="1" Value="{Binding PlaybackProgress, Mode=OneWay}"
+                                         Background="Transparent" BorderThickness="0"
+                                         Foreground="#4400AA00"/>
+                            <!-- Button overlay -->
+                            <Button Style="{StaticResource SoundButton}"
+                                    Content="{Binding DisplayName}"
+                                    Background="Transparent"
+                                    Margin="0" Height="Auto"
+                                    Command="{Binding DataContext.PlaySoundCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Remove"
+                                                  Command="{Binding PlacementTarget.Tag.RemoveSoundCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
